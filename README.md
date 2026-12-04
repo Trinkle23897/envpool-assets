@@ -50,13 +50,8 @@ cartridges. Keeping those cartridges under `pettingzoo/roms` prevents the
 single-player Atari registry from exposing additional games. The main
 EnvPool wheel keeps the Safety-Gymnasium registry with its native code.
 
-Build `base` and `mujoco-large` separately with the same `envpool_ref`
-containing these targets. Use version `0.5.0` for each and verify both
-wheels together with EnvPool before publishing. EnvPool releases requiring
-the original DMC layout select versions below `0.5.0`. The humanoid and
-MJLab wheels keep their existing versions.
-
-The default `all` selection and version tags build all four packages.
+All four packages ship together at `0.5.0`. EnvPool releases requiring the
+original DMC layout select versions below `0.5.0`.
 
 The separate `envpool-assets-mjlab` package contains the twelve built-in MJLab
 1.6.0 task presets, including meshes, textures, and serialized native CPU
@@ -65,10 +60,13 @@ compression. It contains no executable code, Python environment implementation,
 or reference motion; tracking tasks take an explicit motion file from the user.
 The native kernels are compiled into the main EnvPool wheel.
 
-For the first MJLab asset release, select `package: mjlab`, version `0.1.0`,
-and the exact EnvPool source commit containing the native MJLab port. The three
-existing asset packages keep their own versions and contents. Verify this one
-asset wheel with all four native platform builds before publishing it.
+## Publishing
+
+To build a full set for validation, select `package: all`, set `envpool_ref`
+to the same EnvPool commit for all four packages and leave `publish_to_pypi`
+disabled. Test the wheels together on all four supported platforms.
+Pushing a `v*` tag rebuilds and publishes all four packages from EnvPool's
+`main` branch.
 
 To publish an already tested wheel without rebuilding it, attach it to a release
 in this repository and set `prebuilt_release` to that tag and `prebuilt_sha256`
