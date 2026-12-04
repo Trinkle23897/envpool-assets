@@ -25,7 +25,7 @@ on:
       version:
         description: Asset package version.
         required: true
-        default: "0.4.1"
+        default: "0.5.0"
       prebuilt_release:
         description: Release tag in this repository containing an already tested wheel (optional).
         required: false
@@ -185,18 +185,11 @@ jobs:
       - name: Smoke test wheel
         run: |
           python -m pip install --target /tmp/envpool-assets-test dist/*.whl
-          PYTHONPATH=/tmp/envpool-assets-test:. python - "${{ matrix.package }}" <<'PY'
+          PYTHONPATH=/tmp/envpool-assets-test:scripts python - "${{ matrix.package }}" <<'PY'
           import importlib
-          import importlib.util
           import sys
-          from pathlib import Path
 
-          spec = importlib.util.spec_from_file_location(
-              "build_wheel_config", Path("scripts/build_wheel.py")
-          )
-          build_wheel = importlib.util.module_from_spec(spec)
-          assert spec.loader is not None
-          spec.loader.exec_module(build_wheel)
+          import build_wheel
 
           package = sys.argv[1]
           config = build_wheel.PACKAGE_CONFIGS[package]

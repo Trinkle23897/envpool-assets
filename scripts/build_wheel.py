@@ -12,111 +12,30 @@ import tempfile
 from pathlib import Path
 from zipfile import ZipFile
 
-PackageConfig = dict[str, object]
+if __package__:
+    from .collect_envpool_assets import PACKAGE_CONFIGS as COLLECTIONS
+else:
+    from collect_envpool_assets import PACKAGE_CONFIGS as COLLECTIONS
 
 
-def _package_config(
-    package: str,
-    asset_paths: tuple[str, ...],
-    forbidden_paths: tuple[str, ...] = (),
-    distribution_name: str | None = None,
-    module_name: str | None = None,
-) -> PackageConfig:
-    module_suffix = package.replace("-", "_")
+def _package_config(package: str) -> dict[str, object]:
+    suffix = "" if package == "base" else f"-{package}"
+    name = f"envpool-assets{suffix}"
+    _, mappings = COLLECTIONS[package]
     return {
-        "distribution_name": distribution_name or f"envpool-assets-{package}",
-        "module_name": module_name or f"envpool_assets_{module_suffix}",
-        "asset_paths": asset_paths,
-        "forbidden_paths": forbidden_paths,
+        "distribution_name": name,
+        "module_name": name.replace("-", "_"),
+        "asset_paths": tuple(dest for _, dest in mappings),
+        "forbidden_paths": (
+            ("vizdoom/bin/vizdoom", "vizdoom/bin/vizdoom.pk3")
+            if package == "base"
+            else ()
+        ),
     }
 
 
-PACKAGE_CONFIGS: dict[str, PackageConfig] = {
-    "mjlab": _package_config(
-        "mjlab",
-        ("mujoco/mjlab/assets", "mujoco/mjlab/licenses"),
-    ),
-    "base": _package_config(
-        "base",
-        (
-            "atari/roms",
-            "gfootball/assets",
-            "mujoco/assets_dmc",
-            "mujoco/assets_gym",
-            "mujoco/locomotion/assets_dm_control",
-            "mujoco/locomotion/assets_labmaze",
-            "mujoco/metaworld/assets",
-            "mujoco/robotics/assets",
-            "procgen/assets",
-            "vizdoom/bin/freedoom2.wad",
-            "vizdoom/maps",
-        ),
-        ("vizdoom/bin/vizdoom", "vizdoom/bin/vizdoom.pk3"),
-        distribution_name="envpool-assets",
-        module_name="envpool_assets",
-    ),
-    "mujoco-large": _package_config(
-        "mujoco-large",
-        (
-            "mujoco/myosuite/assets",
-            "mujoco/playground/assets/mujoco_playground/_src/locomotion/go1",
-            "mujoco/playground/assets/mujoco_playground/_src/locomotion/spot",
-            (
-                "mujoco/playground/assets/mujoco_playground/_src/"
-                "manipulation/aero_hand"
-            ),
-            (
-                "mujoco/playground/assets/mujoco_playground/_src/"
-                "manipulation/aloha"
-            ),
-            (
-                "mujoco/playground/assets/mujoco_playground/_src/"
-                "manipulation/franka_emika_panda"
-            ),
-            (
-                "mujoco/playground/assets/mujoco_playground/_src/"
-                "manipulation/franka_emika_panda_robotiq"
-            ),
-            (
-                "mujoco/playground/assets/mujoco_playground/_src/"
-                "manipulation/leap_hand"
-            ),
-            "mujoco/playground/assets/mujoco_menagerie/google_barkour_vb",
-            "mujoco/playground/assets/mujoco_menagerie/unitree_go1",
-            "mujoco/playground/assets/mujoco_menagerie/boston_dynamics_spot",
-            (
-                "mujoco/playground/assets/mujoco_menagerie/"
-                "tetheria_aero_hand_open"
-            ),
-            "mujoco/playground/assets/mujoco_menagerie/aloha",
-            "mujoco/playground/assets/mujoco_menagerie/franka_emika_panda",
-            "mujoco/playground/assets/mujoco_menagerie/robotiq_2f85_v4",
-            "mujoco/playground/assets/mujoco_menagerie/leap_hand",
-        ),
-    ),
-    "mujoco-playground-humanoid": _package_config(
-        "mujoco-playground-humanoid",
-        (
-            (
-                "mujoco/playground/assets/mujoco_playground/_src/"
-                "locomotion/apollo"
-            ),
-            (
-                "mujoco/playground/assets/mujoco_playground/_src/"
-                "locomotion/berkeley_humanoid"
-            ),
-            "mujoco/playground/assets/mujoco_playground/_src/locomotion/g1",
-            "mujoco/playground/assets/mujoco_playground/_src/locomotion/h1",
-            "mujoco/playground/assets/mujoco_playground/_src/locomotion/op3",
-            "mujoco/playground/assets/mujoco_playground/_src/locomotion/t1",
-            "mujoco/playground/assets/mujoco_menagerie/apptronik_apollo",
-            "mujoco/playground/assets/mujoco_menagerie/berkeley_humanoid",
-            "mujoco/playground/assets/mujoco_menagerie/unitree_g1",
-            "mujoco/playground/assets/mujoco_menagerie/unitree_h1",
-            "mujoco/playground/assets/mujoco_menagerie/robotis_op3",
-            "mujoco/playground/assets/mujoco_menagerie/booster_t1",
-        ),
-    ),
+PACKAGE_CONFIGS = {
+    package: _package_config(package) for package in COLLECTIONS
 }
 
 

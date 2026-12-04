@@ -31,7 +31,7 @@ python scripts/collect_envpool_assets.py \
 
 python scripts/build_wheel.py \
   --asset-root .asset-root-base \
-  --version 0.4.1 \
+  --version 0.5.0 \
   --package base \
   --dist-dir dist
 
@@ -41,14 +41,22 @@ python scripts/optimize_wheel.py dist/envpool_assets-*.whl
 If you already have an asset root with the EnvPool asset subtree layout, skip
 collection and run only `scripts/build_wheel.py`.
 
-The base package's `0.4.1` release adds the DMC Composer locomotion and Soccer
-models, textures, skins, selected motion clips, and license notices. Use an
-EnvPool checkout containing the native locomotion implementation. The other
-two asset packages do not need a version change for this addition.
+## Asset compatibility
 
-For the GitHub Actions workflow, select `package: base` and set `envpool_ref`
-to the EnvPool source commit to build only this wheel. The default `all`
-selection and version tags build all four packages.
+Version `0.5.0` moves the DeepMind Control Suite models from `base` to
+`mujoco-large`. The base wheel now carries the MNIST training split and
+attribution, Safety-Gymnasium scenes and the four multiplayer-only Atari
+cartridges. Keeping those cartridges under `pettingzoo/roms` prevents the
+single-player Atari registry from exposing additional games. The main
+EnvPool wheel keeps the Safety-Gymnasium registry with its native code.
+
+Build `base` and `mujoco-large` separately with the same `envpool_ref`
+containing these targets. Use version `0.5.0` for each and verify both
+wheels together with EnvPool before publishing. EnvPool releases requiring
+the original DMC layout select versions below `0.5.0`. The humanoid and
+MJLab wheels keep their existing versions.
+
+The default `all` selection and version tags build all four packages.
 
 The separate `envpool-assets-mjlab` package contains the twelve built-in MJLab
 1.6.0 task presets, including meshes, textures, and serialized native CPU
@@ -77,16 +85,19 @@ The base package contains the smaller cross-family asset subtrees:
 ```text
 base:              atari/roms
                    gfootball/assets
-                   mujoco/assets_dmc
+                   gymnax
                    mujoco/assets_gym
                    mujoco/locomotion/assets_dm_control
                    mujoco/locomotion/assets_labmaze
                    mujoco/metaworld/assets
                    mujoco/robotics/assets
+                   mujoco/safety_gymnasium/scenes
+                   pettingzoo/roms
                    procgen/assets
                    vizdoom/bin/freedoom2.wad
                    vizdoom/maps
-mujoco-large:      mujoco/myosuite/assets
+mujoco-large:      mujoco/assets_dmc
+                   mujoco/myosuite/assets
                    mujoco/playground/assets/mujoco_playground/_src/locomotion/go1
                    mujoco/playground/assets/mujoco_playground/_src/locomotion/spot
                    mujoco/playground/assets/mujoco_playground/_src/manipulation/aero_hand
